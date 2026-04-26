@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Police Dashboard</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/govt_style.css' %}">
+    <script src="{% static 'js/app.js' %}" defer></script>
+    <script>
+        function previewIris(event) {
+            const img = document.getElementById("irisPreview");
+            img.src = URL.createObjectURL(event.target.files[0]);
+            img.style.display = "block";
+        }
+    </script>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Police Dashboard</h1>
+    <p>Authorized Alcohol Detection & Case Management</p>
+
+    <h2>Iris Alcohol Detection</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <input type="file" name="image" accept="image/*" required onchange="previewIris(event)">
+
+        <!-- Preview Box -->
+        <div style="margin-top:12px; text-align:center;">
+            <img id="irisPreview"
+                 style="display:none; width:180px; border-radius:10px; border:2px solid #00e5ff;
+                        box-shadow:0 0 15px rgba(0,229,255,0.7);">
+        </div>
+
+        <br>
+        <button type="submit">Analyze Iris</button>
+    </form>
+
+    {% if result %}
+        <div class="result {% if result == 'DRUNK' %}drunk{% else %}sober{% endif %}">
+            Prediction: <strong>{{ result }}</strong>
+        </div>
+    {% endif %}
+
+    {% if result == "DRUNK" %}
+        <form method="get" action="{% url 'register_case' %}">
+            <button type="submit">Register Case</button>
+        </form>
+    {% endif %}
+
+    <hr>
+
+    <h2>Case Records</h2>
+
+    <a href="{% url 'police_cases' %}" class="hud-link secondary">
+        View Registered Cases
+    </a>
+
+    <br><br>
+    <a href="{% url 'index' %}" class="hud-link logout-btn">⏻ Logout</a>
+
+</div>
+
+</body>
+</html>

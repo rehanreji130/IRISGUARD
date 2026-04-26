@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Registered Cases</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/govt_style.css' %}">
+</head>
+<body>
+
+<div class="container" style="width: 1200px;">
+
+    <h1>Registered Drunk Driving Cases</h1>
+    <p>Forensic Enforcement Records</p>
+
+    {% if cases %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Challan</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Date & Time</th>
+                    <th>Iris Scan</th>
+                    <th>Live Image</th>
+                    <th>Violation</th>
+                    <th>₹ Fine</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for case in cases %}
+                <tr>
+                    <td>{{ case.case_id|slice:":8"|upper }}</td>
+                    <td>{{ case.person.name }}</td>
+                    <td>{{ case.person.phone }}</td>
+                    <td>{{ case.created_at|date:"d M Y, g:i A" }}</td>
+                    <td>
+    <a href="{{ case.iris_image.url }}" target="_blank">
+        <img src="{{ case.iris_image.url }}" width="80" style="cursor: zoom-in;">
+    </a>
+</td>
+
+<td>
+    <a href="{{ case.live_image.url }}" target="_blank">
+        <img src="{{ case.live_image.url }}" width="80" style="cursor: zoom-in;">
+    </a>
+</td>
+
+                    <td>{{ case.get_violation_type_display }}</td>
+                    <td>₹{{ case.fine_amount }}</td>
+                    <td>{{ case.payment_status }}</td>
+                    <td>{{ case.case_status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No registered cases found.</p>
+    {% endif %}
+
+    <br>
+    <a href="{% url 'police_dashboard' %}" class="hud-link">← Back</a>
+    <a href="{% url 'index' %}" class="hud-link logout-btn">⏻ Logout</a>
+
+</div>
+
+</body>
+</html>

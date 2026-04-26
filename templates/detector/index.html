@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Iris Alcohol Detection System</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/govt_style.css' %}">
+    <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+
+<!-- Iris Image Background -->
+<div class="background-iris"></div>
+
+<!-- Main HUD -->
+<div class="container">
+
+    <h1>Alcohol Detection System</h1>
+    <p>Government of India – Enforcement Portal</p>
+    
+    <form action="{% url 'police_login' %}" method="get">
+        <button type="submit">Police Login</button>
+    </form>
+
+    <br>
+
+    <form action="{% url 'user_login' %}" method="get">
+        <button type="submit">User Login</button>
+    </form>
+    
+    <footer class="govt-note">
+        Authorized use only. Academic prototype.
+    </footer>
+
+</div>
+
+</body>
+</html>

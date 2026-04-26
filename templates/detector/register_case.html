@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Case</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/govt_style.css' %}">
+    <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>REGISTER POLICE CASE</h1>
+    <p>Live image capture is mandatory</p>
+
+    <!-- ================= CAMERA SECTION ================= -->
+    <div class="camera-box">
+
+        <!-- LIVE VIDEO -->
+        <video
+            id="video"
+            autoplay
+            muted
+            playsinline
+            style="width:100%; border-radius:8px;"
+        ></video>
+
+        <!-- CAPTURED IMAGE PREVIEW -->
+        <img
+            id="preview"
+            style="display:none; width:100%; border-radius:8px;"
+        >
+
+        <!-- CANVAS (HIDDEN) -->
+        <canvas id="canvas" style="display:none;"></canvas>
+
+        <br>
+
+        <button type="button" id="captureBtn">
+            Capture Live Image
+        </button>
+    </div>
+
+    <br>
+
+    <!-- ================= CASE FORM ================= -->
+    <form method="post" onsubmit="return validateForm();">
+        {% csrf_token %}
+
+        <!-- Hidden input storing captured image -->
+        <input type="hidden" name="live_image" id="live_image" required>
+
+        <div>
+            <input type="text" name="name" placeholder="Full Name" required>
+        </div>
+
+        <div>
+            <input type="text" name="phone" placeholder="Phone Number" required>
+        </div>
+
+        <div>
+            <input type="number" name="age" placeholder="Age" min="1" max="120" required>
+        </div>
+
+        <div>
+            <strong>Fine Amount:</strong> ₹{{ fine_amount }}
+        </div>
+
+        <br>
+
+        <button type="submit">Register Case</button>
+    </form>
+
+    <p class="note">
+        By submitting, you confirm that the live image was captured in real time.
+    </p>
+
+</div>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const captureBtn = document.getElementById("captureBtn");
+    const liveImageInput = document.getElementById("live_image");
+    const preview = document.getElementById("preview");
+
+    let stream = null;
+
+    // START CAMERA
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(s => {
+            stream = s;
+            video.srcObject = s;
+            video.onloadedmetadata = () => video.play();
+        })
+        .catch(() => {
+            alert("Camera access is required to register case");
+        });
+
+    // CAPTURE IMAGE
+    captureBtn.addEventListener("click", () => {
+
+        // Sync canvas with video resolution
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        // Convert to image
+        const imageData = canvas.toDataURL("image/png");
+        liveImageInput.value = imageData;
+
+        // STOP CAMERA
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+
+        // SHOW CAPTURED IMAGE
+        video.style.display = "none";
+        preview.src = imageData;
+        preview.style.display = "block";
+
+        alert("Live image captured successfully");
+    });
+
+    // FORM VALIDATION
+    function validateForm() {
+        if (!liveImageInput.value) {
+            alert("Please capture live image before submitting");
+            return false;
+        }
+        return true;
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Dashboard</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/govt_style.css' %}">
+    <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+
+<div class="container user-dashboard">
+
+    <h1>User Dashboard</h1>
+    <p>Alcohol-related traffic violation records</p>
+
+    <h2>My Registered Challans</h2>
+
+    {% if cases %}
+    <div class="table-wrapper solid-panel wide-panel">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Challan No</th>
+                    <th>Violation</th>
+                    <th>Date & Time</th>
+                    <th>Evidence (Iris & Live)</th>
+                    <th>Amount (₹)</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for case in cases %}
+                <tr>
+                    <td>{{ case.case_id|slice:":8"|upper }}</td>
+                    <td>{{ case.get_violation_type_display }}</td>
+                    <td>{{ case.created_at|date:"d M Y, g:i A" }}</td>
+
+                    <td class="evidence-cell">
+                        <a href="{{ case.iris_image.url }}" target="_blank">
+                            <img src="{{ case.iris_image.url }}" class="evidence-thumb">
+                        </a>
+                        <a href="{{ case.live_image.url }}" target="_blank">
+                            <img src="{{ case.live_image.url }}" class="evidence-thumb">
+                        </a>
+                    </td>
+
+                    <td>₹{{ case.fine_amount }}</td>
+
+                    <td>
+                        {% if case.payment_status == "PAID" %}
+                            <span class="badge paid">PAID</span>
+                        {% else %}
+                            <form method="post" action="{% url 'user_pay_fine' case.case_id %}">
+                                {% csrf_token %}
+                                <button class="pay-btn">Pay Now</button>
+                            </form>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="badge {{ case.case_status|lower }}">
+                            {{ case.case_status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No registered challans found.</p>
+    {% endif %}
+
+    <br>
+    <a href="{% url 'index' %}" class="hud-link logout-btn">⏻ Logout</a>
+
+</div>
+
+</body>
+</html>
